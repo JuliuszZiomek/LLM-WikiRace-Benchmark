@@ -1,0 +1,5 @@
+openai_key.txt
+**/__pycache__/**
+data/wikidata/**
+game_logs/**
+**.egg-info/**
