@@ -1,25 +1,50 @@
 # LLM WikiRace 🏃‍♂️
 
-[![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://python.org)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-red.svg)](https://pytorch.org)
+[![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > A comprehensive framework for evaluating the planning and reasoning capabilities of Large Language Models (LLMs) using the Wikipedia Race game.
 
+## Who is this for?
+
+Choose your entry point:
+
+- 🔬 **I want to evaluate an LLM on WikiRace**
+  → Use `main_LLM.py` (OpenAI or local vLLM, batched or async)
+
+- 🎮 **I want to play WikiRace as a human**
+  → Use `main_human.py` (interactive demo)
+
+- 🧩 **I want to integrate WikiRace into my own code**
+  → Use `WikiRaceEnv` or `WikiRaceEvaluator`
+
 ## 📋 Table of Contents
 
-- [Installation](#installation)
-- [Quick Start](#quick-start)
-- [Codebase Overview](#codebase-overview)
-- [Features](#features)
-- [Configuration](#configuration)
-- [License](#license)
+- [Who is this for?](#who-is-this-for)
+- [Installation](#-installation)
+  - [Prerequisites](#prerequisites)
+  - [Setup](#setup)
+- [Quick Start: LLM Evaluation](#-quick-start-llm-evaluation)
+  - [Evaluate an LLM (OpenAI)](#️-evaluate-an-llm--openai)
+  - [Evaluate a Local LLM (vLLM)](#️-evaluate-a-local-llm-vllm-gpu-required)
+- [Human Playable Demo](#-human-playable-demo)
+- [Using WikiRace as an Environment](#-using-wikirace-as-an-environment)
+- [Batch Evaluation API](#-batch-evaluation-api)
+- [Logging Format](#logging-format)
+- [Features](#-features)
+- [Configuration](#-configuration)
+  - [Environment Variables](#environment-variables)
+  - [Game Parameters](#game-parameters)
+  - [Model Configuration](#model-configuration)
+- [Codebase Overview](#️-codebase-overview)
+- [License](#-license)
+
 
 ## 🚀 Installation
 
 ### Prerequisites
 
-- Python 3.9+
+- Python 3.10+
 - CUDA-compatible GPU (for local inference)
 - OpenAI API key (for cloud inference)
 
@@ -32,13 +57,19 @@
    ```
 
 2. **Install dependencies**
-
-    Code managed with `uv`, installation instructions found [here](https://docs.astral.sh/uv/getting-started/installation/). 
-
-   ```bash
-   uv sync
-   source .venv/bin/activate
+   If you do not plan on running models locally, just use:
    ```
+   python3 -m pip install -e .
+   ```
+   Installs only lightweight dependencies (~400MB).
+
+   If you plan to run local models, use:
+
+   ```
+   python3 -m pip install -e .[local_inference]
+   ```
+
+   Installs PyTorch, vLLM, CUDA dependencies (~10GB).
 
 3. **Download and setup data**
    ```bash
@@ -46,46 +77,87 @@
    # Place 'wiki_graph_sparse_filtered.npz' and 'id_to_title_filtered.json.gz' in 'data/wikidata/'
    ```
 
-4. **Configure API keys**
+4. **(optional) Configure API keys**
    ```bash
    # For OpenAI models
    echo "your-openai-api-key" > openai_key.txt
    ```
-   Place other keys in the `.env` file.
+   Alternatively, you can store multiple keys in multiple files and just specify them with CLI argument '--key_file'.
 
-## 🎯 Quick Start
 
-### LLM Play (OpenAI)
+## 🎯 Quick Start: LLM Evaluation
+This section shows how to evaluate an LLM on the WikiRace benchmark.
+If you want to play as a human or integrate WikiRace into your own code,
+see the sections below.
+
+### ▶️ Evaluate an LLM  (OpenAI)
 ```bash
 python3 main_LLM.py --model gpt-4o-mini --num_games 10
 ```
 
-### Local LLM (vLLM)
+### ▶️ Evaluate a Local LLM (vLLM, GPU required)
 ```bash
 python3 main_LLM.py --local_inference --model_name meta-llama/Llama-3.1-8B-Instruct
 ```
-n.b. The `--local_inference` flag determines if the code expects a local model or not.
+Note: The `--local_inference` flag determines if the code expects a local model or not.
 
-### Run on a specific set of start and end nodes
-1. **Setup a csv file with two columns detailing start and end node id**
 
-Example of a csv file providing start and end nodes, note `0,1` are the header names
+## 🎮 Human Playable Demo
+Play WikiRace interactively in the terminal:
 
 ```bash
-0,1
-14630861,1932771
-2778063,25207533
-11505187,78507388
-22184390,10073
+python main_human.py
 ```
 
-2. **Run `main_LLM.py` with the data_path argument**
-```bash
-python main_LLM.py --model gpt-4o-mini --data_path ./data/path_length_datasets/easy_dataset_20251013.csv
+You will:
+- See the current Wikipedia page
+- Choose which link to follow
+- Try to reach the target page manually
+
+## 🧩 Using WikiRace as an Environment
+You can use WikiRace like a reinforcement-learning environment.
+
+Minimal example:
+
+```python
+from LLM_wikirace import WikiRaceEnv
+
+env = WikiRaceEnv(difficulty="easy", game_id=0)
+game_state = env.reset()
+
+while game_state.is_in_progress():
+    prompt = my_prompt_function(game_state)
+    llm_response = my_LLM(prompt)
+    game_state = env.step(llm_response)
 ```
 
+This is ideal if you:
+- Already have an LLM pipeline
+- Want full control over prompting
+- Want to integrate WikiRace into another benchmark
 
-### Logging Format
+## 📊 Batch Evaluation API
+For large-scale experiments, use `WikiRaceEvaluator`.
+
+Example with a dummy inference engine:
+
+```python
+evaluator = WikiRaceEvaluator(
+    inference_engine=my_engine,
+    difficulty="hard",
+    batch_size=16,
+)
+evaluator.evaluate()
+```
+Results are saved to:
+``` text
+game_logs/{difficulty}/{inference_engine}/{timestamp}/
+```
+Use this if you want:
+- Large-scale benchmarking
+- Batched inference
+
+## Logging Format
 
 The logger saves as much information about each run as possible to a `.jsonl` file specific to the run. This file is structured as follows:
 
@@ -124,8 +196,6 @@ export CACHE_DIR="/path/to/cache"  # Model cache directory
 ### Game Parameters
 - `max_choices`: Maximum links per page (default: 50)
 - `max_path_length`: Maximum game steps (default: 1000)
-- `min_links`: Minimum links required for page selection
-- `link_selection_method`: Strategy for link selection
 
 ### Model Configuration
 - **Batch Sizes**: Configurable batch processing for efficiency
@@ -138,15 +208,18 @@ export CACHE_DIR="/path/to/cache"  # Model cache directory
 LLM-wikirace/
 ├── src/LLM_wikirace/
 │   ├── game_engine.py          # Core game logic and state management
-│   ├── llm_inference_engine.py  # LLM inference engines (local & cloud)
+│   ├── llm_inference_engine.py # LLM inference engines (local & cloud)
 │   ├── llm_playable_cli.py     # CLI interfaces for different execution modes
 │   ├── data_utils.py           # Data loading and graph utilities
 │   └── logger.py               # Logging and result storage
 ├── data/
 │   ├── wikidata/               # Wikipedia graph data
-│   └── path_length_datasets/    # Game datasets
+│   └── path_length_datasets/   # Game datasets
 ├── game_logs/                  # Experiment results and logs
-└── main_LLM.py                 # Main execution script
+├── main_LLM.py                 # Main execution script for LLMs (local and through API)
+├── main_human.py               # Interactive human-playable WikiRace demo 
+├── demo.py                     # Minimal example using `WikiRaceEnv`
+└── demo_evaluator.py           # Example batch evaluation using `WikiRaceEvaluator`
 ```
 
 ## 📄 License
