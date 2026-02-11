@@ -166,6 +166,7 @@ evaluator = WikiRaceEvaluator(
     inference_engine=my_engine,
     difficulty="hard",
     batch_size=16,
+    log_save_path='game_logs'
 )
 evaluator.evaluate()
 ```

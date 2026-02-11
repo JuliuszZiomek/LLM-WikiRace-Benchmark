@@ -10,7 +10,7 @@ from LLM_wikirace.config import DATA_DIR
 
 
 class WikiRaceEvaluator:
-    def __init__(self, inference_engine, difficulty: str, game_ids: Optional[list[int]] = None, batch_size: int = 16, max_choices: int = 50, max_path_length: int = 30, seed: int = 0, wikigraph_path: Optional[str] = None, custom_page_id_path: Optional[str] = None):
+    def __init__(self, inference_engine, difficulty: str, game_ids: Optional[list[int]] = None, batch_size: int = 16, max_choices: int = 50, max_path_length: int = 30, seed: int = 0, wikigraph_path: Optional[str] = None, log_save_path="game_logs", custom_page_id_path: Optional[str] = None):
         self.model = inference_engine
         self.difficulty = difficulty
         possible_game_ids = get_possible_game_ids(difficulty)
@@ -40,7 +40,8 @@ class WikiRaceEvaluator:
 
         self.logger = Logger(game_engine=self.game_engine,
                         inference_engine=inference_engine,
-                        data_path=self.difficulty)
+                        data_path=self.difficulty,
+                        save_path=log_save_path)
         self.inference_engine = inference_engine
     
     def evaluate(self):

@@ -9,7 +9,8 @@ class Logger:
 
     def __init__(self, game_engine:WikiRaceEngine, 
                         inference_engine:LLMInferenceEngine,
-                        data_path: str):
+                        data_path: str,
+                        save_path="game_logs"):
         """
         Initialize a logger to log the game states at each step. The logger should be:
         - Stateless - able to infer all the information to log the game from the game state.
@@ -26,6 +27,7 @@ class Logger:
 
         self.game_engine = game_engine
         self.inference_engine = inference_engine
+        self.save_path = save_path
         
         # Rephrase the data_path to a filename for the game logs:
         data_path_filename = os.path.basename(os.path.normpath(data_path))
@@ -57,10 +59,10 @@ class Logger:
             str: The file path for the game log.
         """
 
-        file_path = os.path.join("game_logs",
+        file_path = os.path.join(self.save_path,
                                 self.data_path_filename,
                                 game_state.inference_engine_name,
-                                'timestamp_' +game_state.start_timestamp)
+                                'timestamp_' + game_state.start_timestamp)
 
         file_name = f"{str(game_state.start_page_id)}_{str(game_state.target_page_id)}.jsonl"
 

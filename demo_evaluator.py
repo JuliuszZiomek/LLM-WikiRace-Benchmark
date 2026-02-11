@@ -18,7 +18,7 @@ class DummyInferenceEngine(LLMInferenceEngine):
 
 def main():
     inference_engine = DummyInferenceEngine()
-    evaluator = WikiRaceEvaluator(inference_engine=inference_engine, difficulty='hard', batch_size=16)
+    evaluator = WikiRaceEvaluator(inference_engine=inference_engine, difficulty='hard', batch_size=16, log_save_path='game_logs')
     evaluator.evaluate()
     # results saved in game_logs/{difficulty}/{inference_engine_name}/{timestamp}
     
