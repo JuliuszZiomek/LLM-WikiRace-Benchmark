@@ -74,15 +74,19 @@ Choose your entry point:
 3. **Download and setup data**
    ```bash
    # Download Wikipedia graph data
-   # Place 'wiki_graph_sparse_filtered.npz' and 'id_to_title_filtered.json.gz' in 'data/wikidata/'
+   hf download juliusz-ziomek/LLM-WikiRace-Benchmark wikidata.zip --repo-type dataset --local-dir data/
+   # Unzip into data/wikidata
+   unzip data/wikidata.zip -d data/wikidata/
    ```
+   The snippet above downloads and unzip required files into data/wikidata. If you wish to store the wikidata files elsewhere, make sure to specify the custom path to it 
+   as `--wikigraph_path` argument when running main_LLM.py or main_human.py or as constructor argument `wikigraph_path` in WikiRaceEnv and WikiRaceEvaluator objects.
 
 4. **(optional) Configure API keys**
    ```bash
    # For OpenAI models
    echo "your-openai-api-key" > openai_key.txt
    ```
-   Alternatively, you can store multiple keys in multiple files and just specify them with CLI argument '--key_file'.
+   Alternatively, you can store multiple keys in multiple files and just specify them with CLI argument `--key_file`.
 
 
 ## 🎯 Quick Start: LLM Evaluation
@@ -142,6 +146,22 @@ For large-scale experiments, use `WikiRaceEvaluator`.
 Example with a dummy inference engine:
 
 ```python
+from LLM_wikirace import WikiRaceEvaluator, LLMInferenceEngine
+
+
+class DummyInferenceEngine(LLMInferenceEngine):
+    def __init__(self):
+        super().__init__(model_name="dummy-test-engine", model_seed=42)
+    
+    def batch_ask_for_choice(self, game_states) -> list[str]:
+        # answer (int), raw_answer (str), usage_data (dict), game_state (GameState)
+        return (
+            [0 for _ in game_states], 
+            ["I choose 0" for _ in game_states], 
+            [{"output_tokens": 1} for _ in game_states], 
+            game_states
+        )
+
 evaluator = WikiRaceEvaluator(
     inference_engine=my_engine,
     difficulty="hard",
