@@ -135,6 +135,22 @@
                     alt="LLM-Wikirace Methodology Illustration"
                     class="w-full h-auto object-cover rounded-xl">
             </div>
+            <div class="text-lg text-gray-300 leading-relaxed mt-8 space-y-4">
+                <p>
+                    Each model is given a <span class="text-teal-400 font-semibold">source</span> and
+                    <span class="text-teal-400 font-semibold">target</span> Wikipedia article. At every step,
+                    the model receives the current page's content and a list of available hyperlinks, then must
+                    select one link to follow. The game ends when the model reaches the target page or exhausts
+                    its allowed number of steps.
+                </p>
+                <p>
+                    We evaluate across three difficulty tiers — <strong class="text-white">Easy</strong>,
+                    <strong class="text-white">Medium</strong>, and <strong class="text-white">Hard</strong> —
+                    defined by the shortest-path distance between source and target. This allows us to
+                    disentangle raw world knowledge from strategic planning ability, as harder paths demand
+                    more look-ahead reasoning and adaptive replanning.
+                </p>
+            </div>
         </section>
         
 
