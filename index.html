@@ -163,7 +163,29 @@
                     alt="LLM-Wikirace Methodology Illustration"
                     class="w-full h-auto object-cover rounded-xl">
             </div>
-        </section>
+            <div class="mt-10 glass-card p-8 rounded-xl">
+            <h3 class="text-white font-semibold mb-6 text-lg">How the Game Works</h3>
+
+            <ul class="space-y-4 text-gray-300 text-base leading-relaxed">
+                <li>
+                    <span class="text-teal-400 font-semibold">Reach The Target</span>
+                    Agent starts from a source page and must reach a target
+                    by selecting one of available hyperlinks step-by-step.
+                </li>
+
+                <li>
+                    <span class="text-teal-400 font-semibold">Partial Observability</span>
+                    The full graph is not visible; the agent must anticipate which intermediate 
+                    concepts will move it closer to target.
+                </li>
+
+                <li>
+                    <span class="text-teal-400 font-semibold">Step Limit</span>
+                    If the agent fails to reach the target within 30 steps, the game ends and the agent loses.
+                </li>
+            </ul>
+        </div>
+    </section>
         
 
         <!-- KEY INSIGHTS -->
