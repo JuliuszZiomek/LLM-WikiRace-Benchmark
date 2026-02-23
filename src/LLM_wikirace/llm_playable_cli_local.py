@@ -1,4 +1,4 @@
-from LLM_wikirace.llm_inference_engine_local import LocalvLLMInferenceEngine
+from LLM_wikirace.llm_inference_engine import LLMInferenceEngine
 from LLM_wikirace.game_engine import WikiRaceEngine
 from LLM_wikirace.game_engine import GameState
 from LLM_wikirace.logger import Logger
@@ -7,7 +7,7 @@ from LLM_wikirace.logger import Logger
 class BatchLocalLLMClient:
 
     def __init__(self, game_engine: WikiRaceEngine,
-                    inference_engine: LocalvLLMInferenceEngine, 
+                    inference_engine: LLMInferenceEngine, 
                     batch_size: int = 10):
         """
         Run the wikirace game loop using a local vLLM client. The code runs synchronously, however the 

@@ -25,6 +25,9 @@ class LLMInferenceEngine:
     
     def ask_for_choice(self, game_state: GameState) -> Tuple[int, str, dict, GameState]:
         raise NotImplementedError("This method should be implemented by subclasses.")
+    
+    def batch_ask_for_choice(self, game_states: list[GameState]) -> list[Tuple[int, str, dict, GameState]]:
+        raise NotImplementedError("This method should be implemented by subclasses.")
 
 
 class AsyncOpenAILLMInferenceEngine(LLMInferenceEngine):
