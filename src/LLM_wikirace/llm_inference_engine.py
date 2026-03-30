@@ -14,10 +14,11 @@ class LLMInferenceEngine:
     """
     Base class for LLM inference engines.
     """
-    def __init__(self, model_name: str, model_seed: int):
+    def __init__(self, model_name: str, model_seed: int, no_revisit_prompt: bool = False):
         self.model_name = model_name
         self.model_seed = model_seed
         self.rng = np.random.default_rng(model_seed)
+        self.no_revisit_prompt = no_revisit_prompt
 
     @property
     def name(self) -> str:
@@ -46,6 +47,7 @@ class AsyncOpenAILLMInferenceEngine(LLMInferenceEngine):
         key_file: Optional[str] = None, 
         additional_request_param_file: Optional[str] = None,
         max_tokens: int = 10000,
+        no_revisit_prompt: bool = False
     ):
         '''
         LLMInferenceEngine initializes the LLM inference engine with the specified model and seed.
@@ -78,6 +80,7 @@ class AsyncOpenAILLMInferenceEngine(LLMInferenceEngine):
             self.additional_request_params["reasoning_effort"] = self.reasoning_effort
 
         self.max_tokens = max_tokens
+        self.no_revisit_prompt = no_revisit_prompt
 
 
     @property
@@ -142,7 +145,8 @@ class AsyncOpenAILLMInferenceEngine(LLMInferenceEngine):
             current_title=current_title,
             target_title=target_title,
             neighbors=neighbors,
-            history=history
+            history=history,
+            no_revisit_prompt=self.no_revisit_prompt,
         )
 
         if self.verbose:

@@ -94,7 +94,8 @@ class WikiRaceEngine:
         max_path_length:int=1000,
         min_links:int=0,
         verbose:bool=True,
-        game_seed: int = 42
+        game_seed: int = 42,
+        random_link_prunning: bool = False
     ):
         '''
         Initializes the WikiRaceEngine with a link graph and game parameters.
@@ -112,6 +113,7 @@ class WikiRaceEngine:
         self.verbose = verbose
         self.game_seed = game_seed
         self.rng = random.Random(game_seed)
+        self.random_link_prunning = random_link_prunning
     
     def initialize_game(self, 
                        inference_engine_name: str,
@@ -298,13 +300,25 @@ class WikiRaceEngine:
                 reverse=False
             )
             
-            # Select the specified proportion of top choices
-            final_neighbors = top_neighbors[:num_top_choices]
-            
-            # shuffle the neighbours
-            rng.shuffle(final_neighbors)
+            if self.random_link_prunning:
+                # Randomly select neighbors
+                top_neighbor = top_neighbors[0]  # Always include the top choice
+                neighbors_set = set(neighbors)
+                neighbors_set.remove(top_neighbor)
+                neighbors = list(neighbors_set)
+        
+                final_neighbors = rng.sample(neighbors, k=num_top_choices - 1)
+                final_neighbors.append(top_neighbor)
+                
+                selected_neighbors = final_neighbors
+            else:
+                # Select the specified proportion of top choices
+                final_neighbors = top_neighbors[:num_top_choices]
+                
+                # shuffle the neighbours
+                rng.shuffle(final_neighbors)
 
-            selected_neighbors = final_neighbors
+                selected_neighbors = final_neighbors
         
         else:
             selected_neighbors = neighbors

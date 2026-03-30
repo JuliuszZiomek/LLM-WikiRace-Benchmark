@@ -97,6 +97,8 @@ class Logger:
             "target_page": game_state.target_page,
             "initial_best_path": game_state.initial_shortest_possible_path,
             "initial_best_path_length": len(game_state.initial_shortest_possible_path)-1,
+            "random_link_prunning": self.game_engine.random_link_prunning,
+            "no_revisit_prompt": self.inference_engine.no_revisit_prompt
         }
 
         self.save_dict_to_path(dict=game_info, path=self.create_file_directory(game_state))

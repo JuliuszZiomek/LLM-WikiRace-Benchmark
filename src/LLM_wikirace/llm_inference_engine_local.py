@@ -22,7 +22,9 @@ class LocalvLLMInferenceEngine(LLMInferenceEngine):
                  sampling_temp: float,
                  top_p: float,
                  tensor_parallel_size: int,
-                 cache_dir: str):
+                 cache_dir: str,
+                 no_revisit_prompt: bool = False
+                 ):
         """
         Initializes the local LLM inference engine.
         Args:
@@ -48,6 +50,7 @@ class LocalvLLMInferenceEngine(LLMInferenceEngine):
         self.model_seed = model_seed
         self.rng = np.random.default_rng(model_seed)
         self.model_name = model_name
+        self.no_revisit_prompt = no_revisit_prompt
 
     @property
     def name(self) -> str:
@@ -167,7 +170,8 @@ class LocalvLLMInferenceEngine(LLMInferenceEngine):
             current_title=game_state.current_page,
             target_title=game_state.target_page,
             neighbors=game_state.available_choices,
-            history=game_state.history
+            history=game_state.history,
+            no_revisit_prompt=self.no_revisit_prompt
         ) for game_state in game_states]
 
         formatted_messages = self.tokenizer.apply_chat_template(

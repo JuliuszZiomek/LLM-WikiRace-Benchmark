@@ -11,11 +11,14 @@ You see the following possible links from the current page:
 Which link should you click to get closer to the target? Reply with the number of your choice (0 to {max_choice_num}).
 """
 
+no_revisit_suffix = """\n Also, DO NOT REVISIT PAGES YOU HAVE ALREADY VISITED, THAT IS, DO NOT VISIT THE FOLLOWING PAGES: {history}."""
+
 def get_wikigame_prompt_message(
     current_title:str,
     target_title:str,
     neighbors: list[str],
-    history: list[str]
+    history: list[str],
+    no_revisit_prompt: bool = False
 ):
     '''
     Generates a prompt message for the Wikipedia link game.
@@ -36,6 +39,6 @@ def get_wikigame_prompt_message(
                 history=" -> ".join(history),
                 neighbors="\n".join(f"{i}: {title}" for i, title in enumerate(neighbors)),
                 max_choice_num=len(neighbors) - 1
-            )
+            ) + (no_revisit_suffix.format(history=", ".join(history)) if no_revisit_prompt else "")
             }
     ]

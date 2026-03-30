@@ -28,7 +28,8 @@ def local_main(args):
         max_path_length=args.max_path_length,
         max_choices=args.max_choices,
         verbose=args.verbose,
-        game_seed=args.game_seed
+        game_seed=args.game_seed,
+        random_link_prunning=args.random_link_prunning
     )
 
     inference_engine = LocalvLLMInferenceEngine(
@@ -39,7 +40,8 @@ def local_main(args):
         sampling_temp=args.temperature,
         top_p=args.top_p,
         tensor_parallel_size=args.local_tensor_parallel_size,
-        cache_dir=CACHE_DIR
+        cache_dir=CACHE_DIR,
+        no_revisit_prompt=args.no_revisit_prompt
     )
 
     llm_playable_client = BatchLocalLLMClient(game_engine=game_engine_instance,
@@ -96,7 +98,8 @@ async def async_main(args):
         max_path_length=args.max_path_length,
         max_choices=args.max_choices,
         verbose=args.verbose,
-        game_seed=args.game_seed
+        game_seed=args.game_seed,
+        random_link_prunning=args.random_link_prunning
     )
     
     async_inference_engine = AsyncOpenAILLMInferenceEngine(
@@ -107,7 +110,8 @@ async def async_main(args):
         provider_url=args.provider_url,
         key_file=args.key_file,
         additional_request_param_file=args.additional_request_param_file,
-        max_tokens=args.max_tokens
+        max_tokens=args.max_tokens,
+        no_revisit_prompt=args.no_revisit_prompt
     )
 
     llm_playable_client = AsyncLLMClient(game_engine=game_engine_instance,
@@ -166,7 +170,8 @@ def base_main(args):
         max_path_length=args.max_path_length,
         max_choices=args.max_choices,
         verbose=args.verbose,
-        game_seed=args.game_seed
+        game_seed=args.game_seed,
+        random_link_prunning=args.random_link_prunning
     )
     
     if args.local_inference:
@@ -179,7 +184,8 @@ def base_main(args):
             sampling_temp=args.temperature,
             top_p=args.top_p,
             tensor_parallel_size=args.local_tensor_parallel_size,
-            cache_dir=CACHE_DIR
+            cache_dir=CACHE_DIR,
+            no_revisit_prompt=args.no_revisit_prompt
         )
     else:
         inference_engine = AsyncOpenAILLMInferenceEngine(
@@ -190,7 +196,8 @@ def base_main(args):
             provider_url=args.provider_url,
             key_file=args.key_file,
             additional_request_param_file=args.additional_request_param_file,
-            max_tokens=args.max_tokens
+            max_tokens=args.max_tokens,
+            no_revisit_prompt=args.no_revisit_prompt
         )
 
     llm_playable_client = BaseLLMClient(game_engine=game_engine_instance,
@@ -207,7 +214,7 @@ def base_main(args):
         
     logger = Logger(game_engine=game_engine_instance,
                     inference_engine=inference_engine,
-                    data_path=used_data_path)
+                    data_path=used_data_path,)
 
     start_timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     print(f"Start timestamp: {start_timestamp}")
@@ -258,6 +265,8 @@ if __name__ == "__main__":
     parser.add_argument("--key_file", type=str, default="openai_key.txt", help="Path to the key file for the LLM inference engine.")
     parser.add_argument("--additional_request_param_file", type=str, default=None, help="Path to a YAML file with additional request parameters for the LLM inference engine.")
     parser.add_argument("--max_tokens", type=int, default=10000, help="Maximum number of tokens for the LLM inference engine.")
+    parser.add_argument("--random_link_prunning", action="store_true", help="Whether to randomly select links from the available links instead of using the top ones according to shortest path.")
+    parser.add_argument("--no_revisit_prompt", action="store_true", help="Whether to include a prompt to the LLM to not revisit already visited pages.")
     
     args = parser.parse_args()
     
